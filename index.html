@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f3ed">
+<meta name="theme-color" content="#eef2e9">
 <title>Tiết kiệm 30 ngày</title>
 <style>
-:root{--bg:#f6f3ed;--card:#fffefa;--ink:#292b25;--muted:#77786f;--green:#55745d;--pale:#eaf0e8;--line:#e8e3d9}
+:root{--bg:#eef2e9;--card:#fffdf7;--ink:#30372f;--muted:#788174;--green:#718b75;--pale:#e4ecdf;--line:#e2e6da}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{width:min(100% - 28px,720px);margin:0 auto;padding:30px 0 48px}
@@ -16,12 +16,12 @@ h1{font-size:clamp(29px,7vw,42px);line-height:1.12;letter-spacing:-.045em;margin
 header p{color:var(--muted);margin:0;line-height:1.55}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 28px #302a1c08}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#f8f6f0;border-radius:15px;padding:13px}
+.stat{background:#f5f3e9;border-radius:15px;padding:13px}
 .stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
 .stat strong{font-size:clamp(18px,4.7vw,24px);letter-spacing:-.03em}
 .progress{margin-top:17px}
 .progressline{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
-.track{height:9px;background:#e9e6dd;border-radius:99px;overflow:hidden}
+.track{height:9px;background:#e4e8dc;border-radius:99px;overflow:hidden}
 .fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px}
 h2{font-size:18px;margin:0}
@@ -43,8 +43,8 @@ h2{font-size:18px;margin:0}
 <main>
 <header>
  <div class="kicker">Savings challenge · 30 ngày</div>
- <h1>Mỗi ngày thêm 5K 🌱</h1>
- <p>Ngày đầu góp 5.000đ, mỗi ngày tăng thêm 5.000đ. Đánh dấu sau khi bạn đã bỏ tiền vào ống heo nhé!</p>
+ <h1>Thử thách tiết kiệm 30 ngày 🌱</h1>
+ <p>Ngày đầu góp 150.000đ, mỗi ngày giảm 5.000đ. Đánh dấu sau khi bạn đã bỏ tiền vào ống heo nhé!</p>
 </header>
 <section class="panel" aria-label="Tổng quan tiết kiệm">
  <div class="stats">
@@ -70,7 +70,7 @@ h2{font-size:18px;margin:0}
  try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(v))done=v.filter(x=>Number.isInteger(x)&&x>=1&&x<=30)}catch(e){}
  const days=document.getElementById('days');
  for(let d=1;d<=30;d++){
-  const amount=d*5000, label=document.createElement('label');
+  const amount=(31-d)*5000, label=document.createElement('label');
   label.className='day'+(done.includes(d)?' done':'');
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=done.includes(d);cb.setAttribute('aria-label','Hoàn thành ngày '+d);
   const meta=document.createElement('span');meta.className='meta';
@@ -80,7 +80,7 @@ h2{font-size:18px;margin:0}
   cb.addEventListener('change',()=>{if(cb.checked){if(!done.includes(d))done.push(d)}else{done=done.filter(x=>x!==d)}label.classList.toggle('done',cb.checked);save();render()});
  }
  function save(){try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}}
- function render(){const saved=done.reduce((s,d)=>s+d*5000,0),pct=Math.round(saved/total*100);
+ function render(){const saved=done.reduce((s,d)=>s+(31-d)*5000,0),pct=Math.round(saved/total*100);
   document.getElementById('saved').textContent=fmt(saved);
   document.getElementById('count').textContent=done.length+'/30';
   document.getElementById('left').textContent=fmt(total-saved);
