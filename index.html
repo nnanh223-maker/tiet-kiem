@@ -44,7 +44,7 @@ h2{font-size:18px;margin:0}
 <header>
  <div class="kicker">Savings challenge · 30 ngày</div>
  <h1>Thử thách tiết kiệm 30 ngày 🌱</h1>
- <p>Ngày đầu góp 150.000đ, mỗi ngày giảm 5.000đ. Đánh dấu sau khi bạn đã bỏ tiền vào ống heo nhé!</p>
+ <p>Bắt đầu từ 03/12/2026 đến 01/01/2027. Ngày đầu góp 150.000đ, mỗi ngày giảm 5.000đ. Đánh dấu sau khi bạn đã bỏ tiền vào ống heo nhé!</p>
 </header>
 <section class="panel" aria-label="Tổng quan tiết kiệm">
  <div class="stats">
@@ -74,7 +74,7 @@ h2{font-size:18px;margin:0}
   label.className='day'+(done.includes(d)?' done':'');
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=done.includes(d);cb.setAttribute('aria-label','Hoàn thành ngày '+d);
   const meta=document.createElement('span');meta.className='meta';
-  const num=document.createElement('span');num.className='daynum';num.textContent='NGÀY '+String(d).padStart(2,'0');
+  const num=document.createElement('span');num.className='daynum';const date=new Date(Date.UTC(2026,11,2+d));const dateText=String(date.getUTCDate()).padStart(2,'0')+'/'+String(date.getUTCMonth()+1).padStart(2,'0');num.textContent='NGÀY '+String(d).padStart(2,'0')+' · '+dateText;
   const money=document.createElement('span');money.className='money';money.textContent=fmt(amount);
   meta.append(num,money);label.append(cb,meta);days.append(label);
   cb.addEventListener('change',()=>{if(cb.checked){if(!done.includes(d))done.push(d)}else{done=done.filter(x=>x!==d)}label.classList.toggle('done',cb.checked);save();render()});
