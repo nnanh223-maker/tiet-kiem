@@ -68,6 +68,15 @@ h2{font-size:18px;margin:0}
  const fmt=n=>new Intl.NumberFormat('vi-VN').format(n)+'đ';
  let done=[];
  try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(v))done=v.filter(x=>Number.isInteger(x)&&x>=1&&x<=30)}catch(e){}
+ // Keep a second, independent copy in IndexedDB for iPhone home-screen web app persistence.
+ const dbPromise=(()=>new Promise(resolve=>{
+  if(!('indexedDB' in window)){resolve(null);return}
+  let req;try{req=indexedDB.open('tiet-kiem-backup-db',1)}catch(e){resolve(null);return}
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('progress'))db.createObjectStore('progress')};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);req.onblocked=()=>resolve(null);
+ }))();
+ async function readBackup(){try{const db=await dbPromise;if(!db)return null;return await new Promise(resolve=>{const tx=db.transaction('progress','readonly');const req=tx.objectStore('progress').get('main');req.onsuccess=()=>resolve(req.result&&Array.isArray(req.result.done)?req.result.done:null);req.onerror=()=>resolve(null)})}catch(e){return null}}
+ async function writeBackup(list){try{const db=await dbPromise;if(!db)return;await new Promise(resolve=>{const tx=db.transaction('progress','readwrite');tx.objectStore('progress').put({done:list,savedAt:Date.now()},'main');tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false)})}catch(e){}}
  const days=document.getElementById('days');
  for(let d=1;d<=30;d++){
   const amount=(31-d)*5000, label=document.createElement('label');
@@ -79,7 +88,10 @@ h2{font-size:18px;margin:0}
   meta.append(num,money);label.append(cb,meta);days.append(label);
   cb.addEventListener('change',()=>{if(cb.checked){if(!done.includes(d))done.push(d)}else{done=done.filter(x=>x!==d)}label.classList.toggle('done',cb.checked);save();render()});
  }
- function save(){try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}}
+ function save(){const snapshot=[...done];try{localStorage.setItem(key,JSON.stringify(snapshot))}catch(e){}writeBackup(snapshot)}
+ function syncChecks(){days.querySelectorAll('input').forEach((cb,i)=>{cb.checked=done.includes(i+1);cb.closest('.day').classList.toggle('done',cb.checked)});render()}
+ // Restore the independent copy if local browser storage was cleared; otherwise seed the backup.
+ readBackup().then(saved=>{if(saved){done=[...new Set(saved.filter(x=>Number.isInteger(x)&&x>=1&&x<=30))];try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}syncChecks()}else{writeBackup(done)}});
  function render(){const saved=done.reduce((s,d)=>s+(31-d)*5000,0),pct=Math.round(saved/total*100);
   document.getElementById('saved').textContent=fmt(saved);
   document.getElementById('count').textContent=done.length+'/30';
