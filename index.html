@@ -25,7 +25,7 @@ header p{color:var(--muted);margin:0;line-height:1.55}
 .fill{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px}
 h2{font-size:18px;margin:0}
-.reset{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px;cursor:pointer}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.reset,.backup{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px;cursor:pointer}.backup{color:var(--green)}
 .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .day{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:15px;cursor:pointer;transition:background .15s,border-color .15s}
 .day.done{background:var(--pale);border-color:#d4e0d2}
@@ -58,7 +58,7 @@ h2{font-size:18px;margin:0}
   <div class="track"><div class="fill" id="fill"></div></div>
  </div>
 </section>
-<div class="section-head"><h2>Checklist từng ngày</h2><button class="reset" id="reset" type="button">Đặt lại</button></div>
+<div class="section-head"><h2>Checklist từng ngày</h2><div class="actions"><button class="backup" id="backup" type="button">Sao lưu</button><button class="backup" id="restore" type="button">Khôi phục</button><button class="reset" id="reset" type="button">Đặt lại</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div></div>
 <section class="days" id="days" aria-label="Checklist 30 ngày"></section>
 <p class="note">Tiến độ tự lưu trên trình duyệt của thiết bị này. Nếu đổi thiết bị hoặc xóa dữ liệu trình duyệt, tiến độ có thể không còn.</p>
 </main>
@@ -87,6 +87,9 @@ h2{font-size:18px;margin:0}
   document.getElementById('pct').textContent=pct+'%';
   document.getElementById('fill').style.width=pct+'%';
  }
+ document.getElementById('backup').addEventListener('click',()=>{const data={app:'tiet-kiem-30-ngay',version:1,exportedAt:new Date().toISOString(),done:done};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sao-luu-tiet-kiem-30-ngay.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ document.getElementById('restore').addEventListener('click',()=>document.getElementById('restoreFile').click());
+ document.getElementById('restoreFile').addEventListener('change',event=>{const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const list=Array.isArray(data)?data:data.done;if(!Array.isArray(list)||!list.every(x=>Number.isInteger(x)&&x>=1&&x<=30))throw new Error('invalid');if(confirm('Khôi phục dữ liệu từ tệp này? Tiến độ hiện tại sẽ được thay thế.')){done=[...new Set(list)];days.querySelectorAll('input').forEach((cb,i)=>{cb.checked=done.includes(i+1);cb.closest('.day').classList.toggle('done',cb.checked)});save();render();alert('Đã khôi phục tiến độ thành công.')}}catch(e){alert('Tệp sao lưu không hợp lệ. Vui lòng chọn tệp sao lưu từ website này.')}event.target.value=''};reader.readAsText(file)});
  document.getElementById('reset').addEventListener('click',()=>{if(confirm('Bạn có chắc muốn xóa toàn bộ tiến độ?')){done=[];days.querySelectorAll('input').forEach((cb,i)=>{cb.checked=false;cb.closest('.day').classList.remove('done')});save();render()}});
  render();
 })();
